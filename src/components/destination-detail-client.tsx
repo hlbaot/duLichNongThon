@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowLeft, MapPin, Share2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useVoting } from "@/context/voting-context";
-import { useVotingStore } from "@/stores/use-voting-store";
 import { parseDestinationProfile } from "@/lib/destination-profile";
 import { DestinationImage } from "./destination-image";
 import { DestinationDetailMedia } from "./destination-detail-media";
@@ -19,7 +18,6 @@ import { RevealOnScroll } from "./reveal-on-scroll";
 import { Container } from "./common";
 import { AnimationProvider } from "./animation-provider";
 import type { GetDestinationResponse } from "@/types/api/destinations";
-import type { Destination } from "@/types/voting-destination";
 
 interface DestinationDetailClientProps {
   destination: GetDestinationResponse & { accentColor?: string };
@@ -27,16 +25,8 @@ interface DestinationDetailClientProps {
 
 export function DestinationDetailClient({ destination }: DestinationDetailClientProps) {
   const { destinations } = useVoting();
-  const ranking = useVotingStore(state => state.ranking);
   const profile = useMemo(() => parseDestinationProfile(destination.detail), [destination.detail]);
-  const rankedItem = ranking.find(item => item.id === destination.id);
-  const voteDestination: Destination = {
-    id: destination.id, slug: destination.slug, code: destination.contestCode ?? "",
-    contestCode: destination.contestCode ?? null, shortTitle: destination.shortTitle ?? destination.title,
-    name: destination.title, province: destination.province ?? "", brief: destination.brief,
-    votes: rankedItem?.votes ?? 0, rank: rankedItem?.rank ?? 999,
-    displayOrder: destination.displayOrder, imageUrl: destination.thumbnailUrl ?? "", regionLabel: "", tags: [],
-  };
+  const rankedItem = destinations.find(item => item.id === destination.id);
   const featuredVideo = destination.media.find(item => item.mediaType === "VIDEO");
   
   // Tổng hợp toàn bộ ảnh (từ mediaType === "IMAGE" hoặc thumbnailUrl)
@@ -91,6 +81,8 @@ export function DestinationDetailClient({ destination }: DestinationDetailClient
         {destination.brief && !briefRepeated && <p className="profile-introduction"><ProfileInline text={destination.brief} /></p>}
       </RevealOnScroll>
 
+      {rankedItem && <div className="mb-6 lg:hidden"><DestinationDetailVote destination={rankedItem} /></div>}
+
       <div className="profile-body-layout">
         <div className="profile-main-column">
           {profile.heading && <h2 className="profile-body-heading">{profile.heading}</h2>}
@@ -114,8 +106,8 @@ export function DestinationDetailClient({ destination }: DestinationDetailClient
         </div>
 
         {/* Cột bên phải: Thẻ bình chọn + Thư viện hình ảnh nằm ngay bên cạnh nội dung */}
-        <aside className="profile-aside-column" aria-label="Bình chọn và hình ảnh điểm đến">
-          <DestinationDetailVote rankingAvailable={!!rankedItem} destination={voteDestination} />
+        <aside className="profile-aside-column" aria-label="Kết quả bình chọn và hình ảnh điểm đến">
+          {rankedItem && <div className="hidden lg:block"><DestinationDetailVote destination={rankedItem} /></div>}
 
           {/* Ảnh đặt bên phải, không để ở cuối cùng */}
           {images.length > 0 && (
@@ -127,6 +119,5 @@ export function DestinationDetailClient({ destination }: DestinationDetailClient
       </div>
       <DestinationDetailNavigation destinations={destinations} currentId={destination.id} />
     </Container>
-    <div className="profile-vote-mobile"><DestinationDetailVote rankingAvailable={!!rankedItem} destination={voteDestination} compact /></div>
   </div>;
 }

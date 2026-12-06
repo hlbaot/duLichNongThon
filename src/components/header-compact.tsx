@@ -1,6 +1,5 @@
 "use client";
 
-import { HeaderAuth } from "./header-auth";
 import { HeaderBurger } from "./header-burger";
 
 interface HeaderCompactProps {
@@ -13,7 +12,6 @@ interface HeaderCompactProps {
 export function HeaderCompact({ inert, menuOpen, onToggleMenu }: HeaderCompactProps) {
   return (
     <div className="header-compact" inert={inert}>
-      <HeaderAuth variant="compact" />
       <HeaderBurger open={menuOpen} onClick={onToggleMenu} className="header-burger-compact" />
     </div>
   );

@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { HEADER_LINKS } from "./header-links";
-import { HeaderAuth } from "./header-auth";
 import { HeaderBurger } from "./header-burger";
 
 interface HeaderFullProps {
@@ -13,7 +12,7 @@ interface HeaderFullProps {
   onToggleMenu: () => void;
 }
 
-/** Pill đầy đủ (đầu trang): logo, link có số thứ tự, nút Đăng nhập/avatar. Dưới 768px chỉ còn logo + hamburger. */
+/** Pill đầy đủ (đầu trang): logo và link có số thứ tự. Dưới 768px chỉ còn logo + hamburger. */
 export function HeaderFull({ inert, activeId, menuOpen, onNavigate, onToggleMenu }: HeaderFullProps) {
   return (
     <div className="header-full" inert={inert}>
@@ -53,7 +52,6 @@ export function HeaderFull({ inert, activeId, menuOpen, onNavigate, onToggleMenu
         </div>
 
         <div className="header-actions">
-          <HeaderAuth variant="full" />
           <HeaderBurger open={menuOpen} onClick={onToggleMenu} className="header-burger-full" />
         </div>
       </nav>

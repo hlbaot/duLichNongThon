@@ -15,7 +15,7 @@ export function HowToVote() {
               Hướng dẫn & Thể lệ bình chọn trực tuyến
             </h2>
             <p className="how-intro-copy">
-              Bình chọn qua 03 nền tảng chính thức: Fanpage Facebook, TikTok và Cổng Landing Page. Không giới hạn tổng số lượt bình chọn.
+              Đợt bình chọn đã kết thúc. Hướng dẫn dưới đây ghi lại cách bình chọn qua ba nền tảng chính thức của hội thi.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">

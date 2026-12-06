@@ -2,14 +2,10 @@
 
 import React, { memo } from "react";
 import Link from "next/link";
-import { CheckCircle2, Heart } from "lucide-react";
-import { useVoting } from "@/context/voting-context";
 import { DestinationImage } from "./destination-image";
 import type { DestinationCardProps } from "@/types/destination-card";
 
 function DestinationCardInner({ destination, index = 0 }: DestinationCardProps) {
-  const { user, handleVoteClick } = useVoting();
-  const isVoted = user?.votedIds.includes(destination.id);
   const detailUrl = `/diem-den/${encodeURIComponent(destination.slug)}`;
   const cardTitle = `${destination.contestCode ? `#${destination.contestCode} | ` : ""}${destination.shortTitle ?? destination.name}`;
   const delay = `${Math.floor((index % 8) / 4) * 60 + (index % 4) * 30}ms`;
@@ -66,17 +62,6 @@ function DestinationCardInner({ destination, index = 0 }: DestinationCardProps) 
             >
               <span>Chi tiết</span>
             </Link>
-
-            <button
-              type="button"
-              onClick={() => handleVoteClick(destination)}
-              disabled={isVoted}
-              className={`vote-button shrink-0 px-3.5 py-2 text-xs font-bold whitespace-nowrap ${isVoted ? "is-voted" : ""}`}
-              aria-label={`${isVoted ? "Đã bình chọn" : "Bình chọn cho"} ${destination.name}`}
-            >
-              {isVoted ? <CheckCircle2 size={15} /> : <Heart size={15} />}
-              <span>{isVoted ? "Đã vote" : "Bình chọn"}</span>
-            </button>
           </div>
         </div>
       </div>

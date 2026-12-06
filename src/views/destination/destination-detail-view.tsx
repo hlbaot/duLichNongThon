@@ -1,11 +1,8 @@
 import type { PageProps } from "@/types/destination-route";
 import type { Metadata } from "next";
-import { cache, Suspense } from "react";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getDestination } from "@/api/destinations";
-import { getRankings } from "@/api/rankings";
-import type { GetDestinationResponse } from "@/types/api/destinations";
-import type { RankedDestination } from "@/types/api/rankings";
+import { findContestDestination } from "@/lib/contest-results";
 import { DestinationDetailClient } from "@/components/destination-detail-client";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -14,33 +11,10 @@ import { destinationUrl, publicImageUrl } from "@/lib/site";
 
 const editorial = Playfair_Display({ subsets: ["latin", "vietnamese"], display: "swap", variable: "--font-profile-serif" });
 
-/** Chỉ hiển thị dữ liệu thật do BE trả về; không dựng dữ liệu thay thế. */
-const loadDestination = cache(async (rawParam: string): Promise<GetDestinationResponse> => {
-  const decoded = decodeURIComponent(rawParam).trim();
-
-  try {
-    return await getDestination({ slug: decoded });
-  } catch {
-    // Thử tra cứu slug thật theo id (UUID) trong bảng xếp hạng.
-  }
-
-  try {
-    const rankings = await getRankings();
-    const matched = rankings.items?.find(
-      (item: RankedDestination) => item.id.toLowerCase() === decoded.toLowerCase(),
-    );
-    if (matched) return await getDestination({ slug: matched.slug });
-  } catch {
-    // Không có dữ liệu từ BE.
-  }
-
-  notFound();
-});
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id: slug } = await params;
-  try {
-    const destination = await loadDestination(slug);
+  const destination = findContestDestination(slug);
+  if (destination) {
     const canonical = destinationUrl(destination.slug);
     const image = publicImageUrl(destination.thumbnailUrl);
     const images = image ? [{ url: image, alt: destination.title }] : [];
@@ -64,17 +38,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         images: image ? [image] : [],
       },
     };
-  } catch {
-    return {
-      title: "Chi tiết điểm đến",
-      robots: { index: false, follow: false },
-    };
   }
+  return {
+    title: "Chi tiết điểm đến",
+    robots: { index: false, follow: false },
+  };
 }
 
 async function DestinationContent({ params }: PageProps) {
   const { id: slug } = await params;
-  const destination = await loadDestination(slug);
+  const destination = findContestDestination(slug);
+  if (!destination) notFound();
 
   return (
     <div className={`destination-detail-page ${editorial.variable}`}>

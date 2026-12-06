@@ -1,5 +1,7 @@
 # Ranking bandwidth
 
+> Tài liệu lưu lại cấu hình thời gian mở bình chọn. Bản hiện tại đọc kết quả đã chốt từ `src/data/contest-results.json`.
+
 The ranking stream uses `/rankings/stream?compact=1`. Every connection begins
 with a complete `rankings` snapshot. Later `ranking-counts` events carry absolute
 counts and ranks for every destination; the store merges these with metadata.

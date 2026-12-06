@@ -6,19 +6,13 @@ import { AnimationProvider } from "@/components/animation-provider";
 import { IntroSequence } from "@/components/intro-sequence";
 import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
+import { contestRankings } from "@/lib/contest-results";
 import { Top3Leaderboard } from "@/components/top3";
 import { DestinationGrid } from "@/components/destination-grid";
 import { HowToVote } from "@/components/how-to-vote";
 import { Footer } from "@/components/footer";
 
-const reopeningStart = "2026-11-26T20:30:00+07:00";
-const reopeningEnd = "2026-11-26T20:55:00+07:00";
-
 export default function HomeView() {
-  const configuredStart = process.env.VOTING_START_AT ?? process.env.NEXT_PUBLIC_VOTING_START_AT;
-  const configuredEnd = process.env.VOTING_END_AT ?? process.env.NEXT_PUBLIC_VOTING_END_AT;
-  const hasLaterSchedule = Date.parse(configuredStart ?? "") >= Date.parse(reopeningEnd);
-
   return (
     <>
       <BackgroundVideo />
@@ -35,10 +29,7 @@ export default function HomeView() {
             </>
           }
         >
-          <Hero
-            startAt={hasLaterSchedule ? configuredStart : reopeningStart}
-            endAt={hasLaterSchedule ? configuredEnd : reopeningEnd}
-          />
+          <Hero totalVotes={contestRankings.totalVotes} />
           <SectionDivider fill="var(--campaign-green)" className="divider-to-sage" />
           <div className="campaign-green-flow">
             <Top3Leaderboard />

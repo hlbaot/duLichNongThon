@@ -25,8 +25,11 @@ export function DestinationImage({
   priority = false,
 }: DestinationImageProps) {
   const [failedSource, setFailedSource] = useState<string | null>(null);
+  const [failedOptimization, setFailedOptimization] = useState<string | null>(null);
 
   if (src && failedSource !== src) {
+    const unoptimized = failedOptimization === src || isUnoptimizedDomain(src);
+
     return (
       <Image
         src={src}
@@ -36,8 +39,11 @@ export function DestinationImage({
         className={className}
         priority={priority}
         loading={priority ? undefined : "lazy"}
-        unoptimized={isUnoptimizedDomain(src)}
-        onError={() => setFailedSource(src)}
+        unoptimized={unoptimized}
+        onError={() => {
+          if (unoptimized) setFailedSource(src);
+          else setFailedOptimization(src);
+        }}
       />
     );
   }

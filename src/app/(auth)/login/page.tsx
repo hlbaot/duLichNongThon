@@ -1,9 +1,5 @@
-import type { Metadata } from "next";
-import LoginView from "@/views/auth/login-view";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Đăng nhập",
-  robots: { index: false, follow: false },
-};
-
-export default LoginView;
+export default function LoginPage() {
+  redirect("/#leaderboard");
+}

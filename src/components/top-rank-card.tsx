@@ -3,8 +3,7 @@ import type { TopRankCardProps } from "@/types/top-rank-card";
 
 import { useEffect, useRef, useState, memo, type CSSProperties, type PointerEvent } from "react";
 import Link from "next/link";
-import { Award, Check, Crown, Heart, Medal } from "lucide-react";
-import { useVoting } from "@/context/voting-context";
+import { Award, Crown, Medal } from "lucide-react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { DestinationImage } from "./destination-image";
@@ -58,8 +57,6 @@ function TopRankCardInner({ rank, destination, delay, play, order, tied = false 
   const [complete, setComplete] = useState(false);
   const tilt = useRef<HTMLDivElement>(null);
   const pointerFrame = useRef(0);
-  const { user, handleVoteClick } = useVoting();
-  const voted = !!user?.votedIds.includes(destination.id);
   const detailUrl = `/diem-den/${encodeURIComponent(destination.slug)}`;
   useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
   const onMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -106,14 +103,6 @@ function TopRankCardInner({ rank, destination, delay, play, order, tied = false 
                   <span>Lượt bình chọn</span>
                   <strong>{destination.votes.toLocaleString("vi-VN")}</strong>
                 </Link>
-                <button
-                  className={`vote-button ${voted ? "is-voted" : ""}`}
-                  disabled={voted}
-                  onClick={() => handleVoteClick(destination)}
-                >
-                  {voted ? <Check size={16} /> : <Heart size={16} />}
-                  {voted ? "Đã vote" : "Bình chọn"}
-                </button>
               </div>
             </div>
           </div>

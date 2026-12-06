@@ -1,5 +1,7 @@
 # Lớp API
 
+> Tài liệu lưu lại cấu hình thời gian mở bình chọn. Bản hiện tại đọc kết quả đã chốt từ `src/data/contest-results.json`.
+
 Đã cấu hình `NEXT_PUBLIC_API_BASE_URL=https://dulichnognthon-be.onrender.com` trong `.env`, không thêm `/api`. Khởi động lại Next.js sau khi đổi biến môi trường. Khi deploy, thêm cùng biến này vào môi trường build/deploy.
 
 Trình duyệt gọi `/backend-api/...` cùng origin với frontend; Next.js rewrite sang backend để tránh phụ thuộc CORS. Các request phía server gọi thẳng URL backend. Ví dụ `/backend-api/destinations` được chuyển sang `https://dulichnognthon-be.onrender.com/destinations`.

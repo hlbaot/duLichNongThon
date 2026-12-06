@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { useVoting } from "@/context/voting-context";
-import { useVotingStore } from "@/stores/use-voting-store";
-import { getDestinations } from "@/api/destinations";
 import { DestinationCard } from "./destination-card";
 import { Search, Compass, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "lucide-react";
 
@@ -11,61 +9,33 @@ import { Search, Compass, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight
 const ITEMS_PER_PAGE = 8;
 const VISIBLE_PAGE_COUNT = 3;
 
+function normalizeSearch(value: string) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
+}
+
 export function DestinationGrid() {
   const { destinations } = useVoting();
-  const loading = useVotingStore(state => state.rankingLoading);
-  const error = useVotingStore(state => state.rankingError);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [serverMatchedIds, setServerMatchedIds] = useState<string[] | null>(null);
 
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
-    setServerMatchedIds(null);
     setCurrentPage(1);
   };
 
-  // Gọi API GET /destinations?keyword=... khi người dùng tìm kiếm
-  useEffect(() => {
-    const q = searchQuery.trim();
-    if (!q) return;
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        // The ranking response contains all active entries; search matches by UUID.
-        const res = await getDestinations({ keyword: q, page: 1, limit: 100 }, controller.signal);
-        if (!controller.signal.aborted) setServerMatchedIds(res.items.map(item => item.id));
-      } catch {
-        if (!controller.signal.aborted) setServerMatchedIds(null);
-      }
-    }, 250);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [searchQuery]);
-
-  // Filter & sort (Kết hợp kết quả tìm kiếm server-side từ API và lọc bổ trợ mã hồ sơ local)
   const filteredDestinations = useMemo(() => {
-    let result = [...destinations];
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      result = result.filter((d) => {
-        if (serverMatchedIds && serverMatchedIds.includes(d.id)) return true;
-        return (
-          d.name.toLowerCase().includes(q) ||
-          d.shortTitle.toLowerCase().includes(q) ||
-          d.brief.toLowerCase().includes(q) ||
-          d.province.toLowerCase().includes(q) ||
-          d.code.toLowerCase().includes(q) ||
-          (d.recordCode && d.recordCode.toLowerCase().includes(q)) ||
-          d.tags.some((t) => t.toLowerCase().includes(q))
-        );
-      });
-    }
-
-    // Keep the destination list stable as votes and ranking change.
-    result.sort((a, b) => a.displayOrder - b.displayOrder || a.id.localeCompare(b.id));
-    return result;
-  }, [destinations, searchQuery, serverMatchedIds]);
+    const query = normalizeSearch(searchQuery.trim());
+    return destinations
+      .filter(destination => [
+        destination.name,
+        destination.shortTitle,
+        destination.brief,
+        destination.province,
+        destination.code,
+        destination.slug,
+      ].some(value => normalizeSearch(value ?? "").includes(query)))
+      .sort((a, b) => a.displayOrder - b.displayOrder || a.id.localeCompare(b.id));
+  }, [destinations, searchQuery]);
 
   // Pagination calculation
   const totalItems = filteredDestinations.length;
@@ -83,14 +53,6 @@ export function DestinationGrid() {
     }
   };
 
-  if (loading && error) return <section id="destinations" className="destinations-section">
-    <p className="site-container" role="status">Chưa tải được danh sách đề cử. Hệ thống sẽ tự thử lại.</p>
-  </section>;
-  if (loading) return <section id="destinations" className="destinations-section" aria-busy="true" aria-label="Đang tải điểm đến">
-    <div className="site-container"><p role="status">Đang tải danh sách đề cử…</p>
-      <div className="destination-cards grid gap-6">{Array.from({ length: 8 }, (_, i) => <div key={i} className="h-80 rounded-3xl bg-white/30 animate-pulse" />)}</div>
-    </div>
-  </section>;
   if (!destinations.length) return <section id="destinations" className="destinations-section"><p className="site-container">Chưa có điểm đến trong bảng xếp hạng.</p></section>;
 
   return (
@@ -231,9 +193,7 @@ export function DestinationGrid() {
               Không tìm thấy điểm đến phù hợp với từ khóa &quot;{searchQuery}&quot;
             </p>
             <button
-              onClick={() => {
-                setSearchQuery("");
-              }}
+              onClick={() => handleSearchChange("")}
               className="text-xs font-bold text-[#1F6B45] hover:underline cursor-pointer"
             >
               Xóa bộ lọc tìm kiếm

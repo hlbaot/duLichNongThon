@@ -15,13 +15,13 @@ export const metadata: Metadata = {
     locale: "vi_VN",
     siteName: "Hội thi Du lịch Nông thôn 2026",
     title: "Hội thi Điểm đến du lịch nông thôn Việt Nam tốt nhất năm 2026",
-    description: "Khám phá và bình chọn các điểm đến du lịch nông thôn tiêu biểu trên khắp Việt Nam.",
+    description: "Khám phá các điểm đến du lịch nông thôn tiêu biểu và xem kết quả bình chọn trực tuyến.",
     images: [{ url: "/videos/campaign-poster.jpg", alt: "Du lịch nông thôn Việt Nam" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Hội thi Du lịch Nông thôn 2026",
-    description: "Khám phá và bình chọn các điểm đến du lịch nông thôn tiêu biểu trên khắp Việt Nam.",
+    description: "Khám phá các điểm đến du lịch nông thôn tiêu biểu và xem kết quả bình chọn trực tuyến.",
     images: ["/videos/campaign-poster.jpg"],
   },
   icons: {

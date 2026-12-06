@@ -287,7 +287,7 @@ export function DestinationVideo({ src, title, poster, mode = "controls", autoPl
   if (embedData) {
     const embedURL = new URL(embedData.url);
     if (autoPlay) embedURL.searchParams.set("autoplay", "1");
-    if (muted) embedURL.searchParams.set("muted", "1");
+    if (muted) embedURL.searchParams.set(embedData.type === "youtube" ? "mute" : "muted", "1");
     return (
       <iframe
         src={embedURL.toString()}

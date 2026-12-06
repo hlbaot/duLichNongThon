@@ -4,7 +4,6 @@ import { useEffect, useRef, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
 import { HEADER_LINKS } from "./header-links";
-import { HeaderAuth } from "./header-auth";
 
 interface FullscreenMenuProps {
   open: boolean;
@@ -66,7 +65,6 @@ export function FullscreenMenu({ open, activeId, onClose, onNavigate }: Fullscre
       }}
     >
       <div className="fsm-top">
-        <HeaderAuth variant="menu" onBeforeLogin={() => onClose({ restoreFocus: false })} />
         <button ref={closeButton} type="button" className="header-burger fsm-close" onClick={() => onClose()} aria-label="Đóng menu">
           <X aria-hidden="true" size={22} />
         </button>

@@ -6,9 +6,6 @@ import {
   Award,
   ExternalLink,
   Heart,
-  HelpCircle,
-  Mail,
-  ShieldAlert,
   ShieldCheck,
   ThumbsUp,
   Trophy,
@@ -375,7 +372,7 @@ export function PlatformVotingGuide({ inline = false }: { inline?: boolean }) {
                 href="#destinations"
                 className="mt-3 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#026E4E] to-[#00875A] hover:from-[#01583E] hover:to-[#026E4E] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-xs"
               >
-                <span>Xem danh sách 35 điểm đến & Bình chọn</span>
+                <span>Xem danh sách 35 điểm đến</span>
                 <span>↓</span>
               </a>
             </div>

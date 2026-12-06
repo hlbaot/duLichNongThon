@@ -1,31 +1,11 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
-import { ArrowDown, ArrowUpRight, Timer } from "lucide-react";
-import { getVotingCountdown, type VotingCountdown } from "@/lib/voting-schedule";
+import type { CSSProperties } from "react";
+import { ArrowDown, ArrowUpRight, Trophy } from "lucide-react";
+import { goToSection } from "./header-links";
 import { RevealOnScroll } from "./reveal-on-scroll";
 
-export function Hero({ startAt, endAt }: { startAt?: string; endAt?: string }) {
-  const [countdown, setCountdown] = useState<VotingCountdown | null>(null);
-
-  useEffect(() => {
-    const tick = () => setCountdown(getVotingCountdown(startAt, endAt, Date.now()));
-    tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [startAt, endAt]);
-
-  const remaining = countdown?.remaining ?? null;
-  const values =
-    remaining === null
-      ? [null, null, null, null]
-      : [
-          Math.floor(remaining / 86400000),
-          Math.floor(remaining / 3600000) % 24,
-          Math.floor(remaining / 60000) % 60,
-          Math.floor(remaining / 1000) % 60,
-        ];
-
+export function Hero({ totalVotes }: { totalVotes: number }) {
   return (
     <section id="hero" className="campaign-hero">
       <div className="site-container hero-layout">
@@ -41,32 +21,14 @@ export function Hero({ startAt, endAt }: { startAt?: string; endAt?: string }) {
           <div className="hero-actions hero-stagger" style={{ "--i": 2 } as CSSProperties}>
             <button
               type="button"
-              onClick={() => {
-                const el = document.getElementById("destinations");
-                if (el) {
-                  if (typeof window !== "undefined" && window.__lenis) {
-                    window.__lenis.scrollTo(el, { offset: -70 });
-                  } else {
-                    el.scrollIntoView({ behavior: "smooth" });
-                  }
-                }
-              }}
+              onClick={() => goToSection("leaderboard")}
               className="vote-button cursor-pointer"
             >
-              Bình chọn ngay <ArrowUpRight size={19} />
+              Xem kết quả <ArrowUpRight size={19} />
             </button>
             <button
               type="button"
-              onClick={() => {
-                const el = document.getElementById("how-to-vote");
-                if (el) {
-                  if (typeof window !== "undefined" && window.__lenis) {
-                    window.__lenis.scrollTo(el, { offset: -70 });
-                  } else {
-                    el.scrollIntoView({ behavior: "smooth" });
-                  }
-                }
-              }}
+              onClick={() => goToSection("how-to-vote")}
               className="hero-text-link cursor-pointer"
             >
               Thể lệ bình chọn <ArrowDown size={16} />
@@ -75,21 +37,16 @@ export function Hero({ startAt, endAt }: { startAt?: string; endAt?: string }) {
         </RevealOnScroll>
 
         <RevealOnScroll className="hero-countdown">
-          <p style={{ "--i": 3 } as CSSProperties} className="hero-stagger mb-4 flex items-center justify-center gap-2.5 text-center text-sm font-extrabold uppercase tracking-wider text-white sm:text-base">
-            <Timer aria-hidden="true" className="size-5 shrink-0 text-[#FF9F00]" />
-            {countdown === null ? "Lịch bình chọn đang cập nhật" : countdown.status === "upcoming" ? "Thời gian đến khi mở bình chọn" : countdown.status === "ended" ? "Bình chọn đã kết thúc" : "Thời gian bình chọn còn lại"}
+          <p style={{ "--i": 3 } as CSSProperties} className="hero-stagger mb-2 flex items-center gap-2.5 text-sm font-extrabold uppercase tracking-wider text-white sm:text-base">
+            <Trophy aria-hidden="true" className="size-5 shrink-0 text-[#FF9F00]" />
+            Bình chọn đã kết thúc
           </p>
-
-          <dl style={{ "--i": 4 } as CSSProperties} className="hero-stagger grid grid-cols-4 gap-1.5 sm:gap-2.5">
-            {["Ngày", "Giờ", "Phút", "Giây"].map((label, index) => (
-              <div key={label} className="flex min-w-0 flex-col items-center gap-2 px-1 py-2">
-                <dt className="order-2 text-[10px] font-bold uppercase text-[#A7F3D0] sm:text-xs">{label}</dt>
-                <dd className="font-mono text-[clamp(1.5rem,5vw,3rem)] leading-none font-black text-white tabular-nums">
-                  {values[index] === null ? "--" : String(values[index]).padStart(2, "0")}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <p style={{ "--i": 4 } as CSSProperties} className="hero-stagger flex flex-wrap items-baseline gap-x-2">
+            <strong className="text-[clamp(1.5rem,5vw,3rem)] leading-none font-black text-white tabular-nums">
+              {totalVotes.toLocaleString("vi-VN")}
+            </strong>
+            <span className="text-sm font-semibold text-[#A7F3D0]">lượt bình chọn trực tuyến</span>
+          </p>
         </RevealOnScroll>
       </div>
     </section>

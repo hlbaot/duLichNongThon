@@ -4,10 +4,10 @@ import React from "react";
 import Link from "next/link";
 import { DestinationImage } from "./destination-image";
 import { useVoting } from "@/context/voting-context";
-import { X, Trophy, Crown, Award, Medal, CheckCircle2 } from "lucide-react";
+import { X, Trophy, Crown, Award, Medal } from "lucide-react";
 
 export function LeaderboardModal() {
-  const { leaderboardModalOpen, setLeaderboardModalOpen, destinations, user, handleVoteClick } = useVoting();
+  const { leaderboardModalOpen, setLeaderboardModalOpen, destinations } = useVoting();
 
   React.useEffect(() => {
     if (!leaderboardModalOpen) return;
@@ -47,7 +47,7 @@ export function LeaderboardModal() {
                 Bảng Xếp Hạng ({destinations.length} Điểm Đến)
               </h3>
               <p className="text-xs text-[#4B5E52] font-medium">
-                Cập nhật theo thời gian thực lượt bình chọn hợp lệ
+                Kết quả bình chọn trực tuyến đã chốt
               </p>
             </div>
           </div>
@@ -66,7 +66,6 @@ export function LeaderboardModal() {
           {sorted.map((dest) => {
             const rank = dest.rank;
             const percentage = Math.round((dest.votes / maxVotes) * 100);
-            const isVoted = user?.votedIds.includes(dest.id);
 
             return (
               <div
@@ -143,33 +142,16 @@ export function LeaderboardModal() {
                   </div>
                 </div>
 
-                {/* Right: Vote numbers & button */}
+                {/* Lượt bình chọn */}
                 <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-black/5">
                   <div className="text-left sm:text-right">
                     <span className="text-xs text-[#4B5E52] block leading-none font-medium">
-                      Lượt vote
+                      Lượt bình chọn
                     </span>
                     <span className="text-sm sm:text-base font-black text-[#1F6B45]">
                       {dest.votes.toLocaleString("vi-VN")}
                     </span>
                   </div>
-
-                  <button
-                    onClick={() => handleVoteClick(dest)}
-                    disabled={isVoted}
-                    className={`vote-button px-3.5 py-1.5 rounded-xl text-xs font-black cursor-pointer ${
-                      isVoted ? "is-voted" : ""
-                    }`}
-                  >
-                    {isVoted ? (
-                      <>
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#026E4E]" />
-                        <span>Đã vote</span>
-                      </>
-                    ) : (
-                      <span>Bình chọn</span>
-                    )}
-                  </button>
                 </div>
               </div>
             );

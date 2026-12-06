@@ -39,7 +39,7 @@ Hệ thống được phát triển với triết lý thiết kế hiện đại
 ### 1. Giao diện & Trải nghiệm Người dùng (UI/UX)
 - **Glassmorphism Floating Navbar**: Thanh điều hướng dạng viên thuốc bo tròn với hiệu ứng kính mờ `backdrop-blur-2xl`, độ tương phản cao, tối ưu hiển thị trên mọi nền ảnh.
 - **Hero Video**: Video phong cảnh nông thôn Việt Nam với nút phát/tạm dừng, ảnh dự phòng và hỗ trợ giảm chuyển động. Nguồn video được cấu hình trong `src/lib/media.ts`.
-- **Live Countdown Timer**: Đồng hồ đếm ngược thời gian kết thúc bình chọn (Ngày : Giờ : Phút : Giây) hiển thị song hành cùng nút hành động chính.
+- **Tổng lượt bình chọn**: Trang chủ hiển thị tổng lượt bình chọn trực tuyến đã chốt.
 - **Motion & Lenis Smooth Scroll**: Tích hợp công nghệ cuộn trang quán tính mượt mà [motion.dev/examples/js-lenis-smooth-scroll](https://motion.dev/examples/js-lenis-smooth-scroll), đồng bộ trực tiếp với vòng lặp xử lý frame (`motion/frame`), khử hoàn toàn hiện tượng giật lag khi cuộn chuột và tự động tối ưu hóa anchor scrolling.
 - **Cuộn trang tương tác mượt mà**:
   - Thanh tiến trình cuộn trang siêu mượt (Scroll Progress Bar) ở mép trên màn hình.
@@ -47,27 +47,14 @@ Hệ thống được phát triển với triết lý thiết kế hiện đại
   - Hiệu ứng xuất hiện mềm mại (Reveal on Scroll) theo từng phân đoạn nội dung.
 
 ### 2. Danh mục 35 Điểm đến & Phân trang Thông minh
-- **Tìm kiếm thông minh & Sắp xếp linh hoạt**: Tìm kiếm thời gian thực theo tên điểm đến, mã số hồ sơ (DLNT01, DLNT02...) và tỉnh thành; hỗ trợ sắp xếp theo lượt bình chọn cao nhất, tên A-Z hoặc theo mã số.
+- **Tìm kiếm thông minh & Sắp xếp linh hoạt**: Tìm kiếm theo tên điểm đến, mã số hồ sơ (DLNT01, DLNT02...) và tỉnh thành.
 - **Chi tiết hồ sơ bài thi (Detail Modal & Standalone Route `/diem-den/[id]`)**: Xem chi tiết toàn diện từng bài thi dự thi với ảnh bìa khổ rộng, 4 trụ cột tiêu chí đánh giá của Bộ Nông nghiệp & Môi trường (Sản phẩm & OCOP, Cộng đồng & Bản sắc, Môi trường sinh thái, Chuyển đổi số), bảng thống kê quy mô làng quê, duyệt nhanh bài trước/sau và sao chép liên kết chia sẻ trực tiếp.
 - **Dàn 4x3 & Phân trang 3 lớp tối ưu**: Dàn đều 12 thẻ/trang (4 cột x 3 hàng chuẩn desktop), tương ứng 3 lớp trang (Trang 1: 12, Trang 2: 12, Trang 3: 11) cho toàn bộ 35 điểm đến; thanh điều khiển squircle bo tròn mượt mà, tự động cuộn lên đầu danh mục khi chuyển trang.
 
-### 3. Quy trình 5 Bước Bình Chọn & Cơ cấu Đa kênh
-- **Quy trình 5 Bước chuẩn BTC**:
-  - **Bước 01**: Xem thông tin & video giới thiệu 35 điểm đến trên Fanpage/TikTok.
-  - **Bước 02**: Truy cập Landing Page chính thức.
-  - **Bước 03**: Xác thực email qua mã OTP 6 số.
-  - **Bước 04**: Chọn mã dự thi và nhấn "BÌNH CHỌN" (mỗi điểm đến chỉ bình chọn 01 lần).
-  - **Bước 05**: Tiếp tục bình chọn các điểm đến khác (tối đa 3 điểm đến/tài khoản).
-- **Cơ cấu tính điểm minh bạch**: 80% từ cổng Landing Page + 10% Facebook + 10% TikTok (Lượt Share tính hệ số 2).
+### 3. Kết quả bình chọn trực tuyến
+- Bảng xếp hạng hiển thị số lượt bình chọn trực tuyến đã chốt cho 35 điểm đến.
+- Tìm kiếm theo tên, mã dự thi hoặc tỉnh thành ngay trên giao diện. Trang chi tiết và sitemap dùng cùng dữ liệu.
 
-### 4. Bảng Xếp Hạng & Quản Lý Bình Chọn (State Management)
-- **Top 3 Leaderboard**: Tôn vinh 3 vị trí dẫn đầu toàn quốc với hiệu ứng huy chương vàng, bạc, đồng; Top 1 ở giữa và cao hơn trên desktop; vàng, bạc và đồng phân biệt từng thứ hạng. Trên điện thoại hiển thị theo thứ tự 1–2–3.
-- **Hệ thống Modal Glassmorphism**:
-  - Modal đăng nhập email & mã OTP với đồng hồ đếm ngược gửi lại mã.
-  - Modal xác nhận bình chọn trước khi hoàn tất.
-  - Modal Bảng xếp hạng chi tiết toàn bộ 35 điểm đến theo thời gian thực.
-  - Modal Thể lệ cuộc thi minh bạch, chuẩn mực.
-- **API và Zustand**: Phiên token được lưu phía client; backend xác minh tài khoản và hạn mức qua `/auth/me`, `/votes/me`. Bảng xếp hạng lấy từ `/rankings`, cập nhật sau bình chọn và mỗi 10 giây.
 
 ---
 
@@ -78,7 +65,7 @@ Bảng màu được lấy cảm hứng từ thiên nhiên nông thôn, đồng 
 | Vai trò | Tên màu | Mã màu (HEX) | Minh họa | Ứng dụng thực tế theo Logo |
 | :--- | :--- | :---: | :---: | :--- |
 | **Chủ đạo** | Xanh ngọc đậm (Núi đồi) | `#026E4E` | `■` | Logo, tiêu đề chính, thương hiệu, nút đăng nhập |
-| **Điểm nhấn chính** | Cam vàng lúa chín (Ánh dương) | `#FF9F00` / `#FFB020` | `■` | Nút **Bình chọn ngay**, Rank 1 Vương miện, số liệu nổi bật |
+| **Điểm nhấn chính** | Cam vàng lúa chín (Ánh dương) | `#FF9F00` / `#FFB020` | `■` | Nút **Xem kết quả**, Rank 1 Vương miện, số liệu nổi bật |
 | **Phụ tươi sáng** | Xanh mạ non (Ruộng bậc thang) | `#16A34A` / `#22C55E` | `■` | Thẻ tag vùng miền, icon thiên nhiên sinh thái |
 | **Điểm nhấn mát** | Xanh nước biếc (Sông nước & trời) | `#00C2FF` | `■` | Vị trí địa lý, điểm nhấn sông nước, huy hiệu Rank 2 |
 | **Nền sáng** | Trắng tinh khôi & Kem mạ non | `#FFFFFF` / `#F4FAF6` | `■` | Nền toàn bộ website và các card trong trẻo, tươi sáng |
@@ -173,6 +160,6 @@ Kết quả bình chọn chung cuộc được tổng hợp từ 3 kênh chính 
   <sub>© 2026 Hội thi “Điểm đến du lịch nông thôn Việt Nam tốt nhất” năm 2026 • Bộ Nông nghiệp và Môi trường.</sub>
 </p>
 
-## Kết nối backend
+## Dữ liệu công bố
 
-Cấu hình `NEXT_PUBLIC_API_BASE_URL` bằng URL backend (không thêm `/api`), rồi khởi động lại Next.js. Xem [hướng dẫn API](docs/api-integration.md). Không có dữ liệu dự phòng; cần backend để đăng nhập, xem điểm đến và bình chọn.
+Trang web chạy ở chế độ xem kết quả. Danh sách điểm đến và số lượt bình chọn đã chốt nằm trong [src/data/contest-results.json](src/data/contest-results.json). Đường dẫn ảnh và video theo mã dự thi nằm trong [public/destination-media.json](public/destination-media.json). Sau khi cập nhật dữ liệu hoặc đường dẫn, build và triển khai lại. Cấu hình `NEXT_PUBLIC_SITE_URL` bằng tên miền chính thức khi triển khai.

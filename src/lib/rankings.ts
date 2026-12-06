@@ -2,7 +2,7 @@ import type { Destination } from "@/types/voting-destination";
 import type { TopRank, TopRankedDestination } from "@/types/top-rank-card";
 
 /**
- * Backend owns ranking order (equal votes resolved by displayOrder, then UUID) and picks which
+ * The published results are sorted by votes, display order, then UUID and determine which
  * destinations enter the top 3. For display, destinations with equal votes (> 0) share the same
  * rank (e.g. 1, 1, 3) and are flagged as tied so they get the same theme.
  */

@@ -6,8 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // /login stays crawlable so search engines can read its noindex metadata.
-      disallow: ["/api/", "/backend-api/"],
+      disallow: "/api/",
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

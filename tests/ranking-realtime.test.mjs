@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import ts from 'typescript';
@@ -9,7 +9,7 @@ const moduleRequire = createRequire(import.meta.url);
 function load(file, mocks = {}, globals = {}) {
   const exports = {};
   const code = ts.transpileModule(readFileSync(file, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
   }).outputText;
   vm.runInNewContext(code, { exports, require: id => mocks[id] ??
     (['./ranking-counts', '@/lib/ranking-counts'].includes(id) ? load('src/lib/ranking-counts.ts') : moduleRequire(id)), ...globals }, { filename: file });
@@ -218,30 +218,56 @@ test('a failed stream stays closed through early fallbacks and reopens after coo
   h.stop();
 });
 
-test('ranking API shares validated responses and leaves upstream throttling uncached', async () => {
-  const calls = [];
-  const responses = [
-    Response.json(snapshot()),
-    new Response('Rate limited', { status: 429, headers: { 'Retry-After': '60' } }),
-  ];
-  const { GET } = load('src/app/api/rankings/[[...part]]/route.ts', {
-    'next/server': { connection: async () => {}, NextResponse: Response },
-    '@/lib/ranking-stream': load('src/lib/ranking-stream.ts'),
-  }, {
-    process: { env: { NEXT_PUBLIC_API_BASE_URL: 'https://render.example/' } },
-    AbortSignal,
-    fetch: async url => { calls.push(url); return responses.shift(); },
+test('published results cover every destination and power both ranking endpoints offline', async () => {
+  const official = load('src/data/official-destinations.ts');
+  const display = load('src/lib/destination-display.ts', { '@/data/official-destinations': official });
+  const destinations = load('src/data/destinations.ts', { '@/lib/destination-display': display });
+  const seed = JSON.parse(readFileSync('src/data/contest-results.json', 'utf8'));
+  const media = JSON.parse(readFileSync('public/destination-media.json', 'utf8'));
+  const results = load('src/lib/contest-results.ts', {
+    '../../public/destination-media.json': media,
+    '@/data/contest-results.json': seed,
+    '@/data/destinations': destinations,
+    '@/lib/destination-display': display,
   });
-  const success = await GET(null, { params: Promise.resolve({}) });
-  assert.equal(success.status, 200);
-  assert.equal((await success.json()).totalVotes, 4);
-  assert.match(success.headers.get('Vercel-CDN-Cache-Control'), /s-maxage=15/);
-  const unavailable = await GET(null, { params: Promise.resolve({ part: ['counts'] }) });
-  assert.equal(unavailable.status, 503);
-  assert.equal(unavailable.headers.get('Retry-After'), '60');
-  assert.equal(unavailable.headers.get('Cache-Control'), 'no-store');
-  assert.equal(unavailable.headers.get('Vercel-CDN-Cache-Control'), null);
-  assert.deepEqual(calls, ['https://render.example/rankings', 'https://render.example/rankings/counts']);
+  const { GET } = load('src/app/api/rankings/[[...part]]/route.ts', {
+    'next/server': { NextResponse: Response },
+    '@/lib/contest-results': results,
+  }, { fetch: () => { throw new Error('Unexpected upstream request'); } });
+
+  const response = await GET(null, { params: Promise.resolve({}) });
+  assert.equal(response.status, 200);
+  const ranking = await response.json();
+  assert.equal(ranking.items.length, 35);
+  assert.equal(ranking.totalDestinations, 35);
+  assert.equal(ranking.totalVotes, 32077);
+  assert.equal(ranking.items[0].contestCode, 'DLNT33');
+  assert.equal(ranking.items[0].voteCount, 3501);
+  assert.equal(ranking.items.reduce((total, entry) => total + entry.voteCount, 0), ranking.totalVotes);
+  assert.ok(ranking.items.every((entry, i) =>
+    entry.rank === i + 1 && (i === 0 || entry.voteCount <= ranking.items[i - 1].voteCount)));
+  assert.ok(ranking.items.every(entry => !('detail' in entry) && !('media' in entry)));
+
+  for (const entry of ranking.items) {
+    const detail = results.findContestDestination(entry.slug);
+    assert.equal(detail, results.findContestDestination(entry.id.toUpperCase()));
+    assert.equal(detail.title, entry.title);
+    assert.ok(detail.detail);
+    assert.equal(detail.media.length, 2);
+    assert.match(detail.thumbnailUrl, /^(https:\/\/|\/images\/destinations\/)/);
+    if (detail.thumbnailUrl.startsWith('/')) assert.equal(existsSync(`public${detail.thumbnailUrl}`), true);
+    assert.ok(detail.media.some(item => item.mediaType === "VIDEO" && new URL(item.mediaUrl).hostname === "vimeo.com"));
+  }
+  assert.equal(results.findContestDestination('unknown'), undefined);
+  assert.equal(Object.values(media).reduce((total, entries) => total + entries.length, 0), 70);
+  assert.equal(new Set(ranking.items.map(entry => entry.slug)).size, 35);
+
+  const compact = await GET(null, { params: Promise.resolve({ part: ['counts'] }) });
+  assert.equal(compact.status, 200);
+  assert.deepEqual((await compact.json()).items,
+    ranking.items.map(({ id, rank, voteCount }) => ({ id, rank, voteCount })));
+  const missing = await GET(null, { params: Promise.resolve({ part: ['unknown'] }) });
+  assert.equal(missing.status, 404);
 });
 
 test('merging counts preserves metadata, reorders ranks, and rejects missing or duplicate IDs', () => {
